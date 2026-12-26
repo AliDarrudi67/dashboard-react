@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router";
 import { ApiEndpoints } from "../../config/apiEndPoints";
-import { environment } from "../../config/environment";
+import api from "../../services/api";
 
 const PrivateRoute = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(null);
@@ -16,21 +16,11 @@ const PrivateRoute = ({ children }) => {
       }
 
       try {
-        const response = await fetch(
-          `${environment.baseUrl}${ApiEndpoints.admin.tokenValidate(token)}`,
-          {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-            },
-          },
-        );
+        const response = await api.get(ApiEndpoints.admin.tokenValidate);
 
-        const data = await response.json();
-
-        setIsAuthenticated(response.ok && data.success === true);
+        setIsAuthenticated(response.result === true);
       } catch (error) {
-        console.error(error);
+        console.error("Token validation error:", error);
         setIsAuthenticated(false);
       }
     };
@@ -44,6 +34,8 @@ const PrivateRoute = ({ children }) => {
 
   if (!isAuthenticated) {
     localStorage.removeItem("token");
+    localStorage.removeItem("admin");
+
     return <Navigate to="/login" replace />;
   }
 

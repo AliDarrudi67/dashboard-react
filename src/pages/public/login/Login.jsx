@@ -3,7 +3,7 @@ import { useNavigate } from "react-router";
 import Error from "../../../components/error/Error";
 import Input from "../../../components/input/Input";
 import { ApiEndpoints } from "../../../config/apiEndPoints";
-import { environment } from "../../../config/environment";
+import api from "../../../services/api";
 
 const Login = () => {
   const [username, setUsername] = useState("");
@@ -25,29 +25,24 @@ const Login = () => {
     }
 
     try {
-      const response = await fetch(
-        environment.baseUrl + ApiEndpoints.admin.login,
+      const data = await api.post(
+        ApiEndpoints.admin.login,
         {
-          method: "post",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            username,
-            password,
-          }),
+          username,
+          password,
         },
+        { auth: false },
       );
-      const data = await response.json();
       if (!data.result) {
         setFormError(data.error);
         return;
       }
       setFormError("");
-      localStorage.setItem("token", data.token);
+      localStorage.setItem("token", data?.data?.token);
       navigate("/");
     } catch (error) {
-      console.error(error);
+      console.log(error);
+      setFormError("اطلاعات وارد شده صحیح نیست.");
     }
   }
 
@@ -70,7 +65,6 @@ const Login = () => {
             برای ورود به حساب کاربری خود اطلاعات را وارد کنید
           </p>
         </div>
-
         <form className="space-y-5">
           <Input
             label="نام کاربری"
@@ -100,6 +94,26 @@ const Login = () => {
           </button>
         </form>
         <Error message={formError} />
+
+        <div className="mt-6 rounded-xl border border-teal-100 bg-teal-50 p-4">
+          <p className="text-sm font-semibold text-teal-800 mb-3">
+            اطلاعات حساب دمو
+          </p>
+
+          <div className="flex items-center justify-between text-sm mb-2">
+            <span className="text-slate-500">نام کاربری:</span>
+            <span className="font-mono font-semibold text-slate-700" dir="ltr">
+              admin
+            </span>
+          </div>
+
+          <div className="flex items-center justify-between text-sm">
+            <span className="text-slate-500">رمز عبور:</span>
+            <span className="font-mono font-semibold text-slate-700" dir="ltr">
+              12345678
+            </span>
+          </div>
+        </div>
       </div>
     </div>
   );
